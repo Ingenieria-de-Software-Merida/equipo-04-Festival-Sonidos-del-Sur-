@@ -1,0 +1,54 @@
+# .github/workflows/ci.yml · Integración continua del MVP
+#
+# Este fichero lo escribe el equipo. Es la tarea común «Integración continua»
+# (apartado 3.3 del enunciado), se hace el primer día, en el paso 3 del
+# apartado B del README, y se evalúa en el criterio 3 de la rúbrica.
+#
+# Cómo se rellena:
+#   - Debajo de cada comentario numerado se escribe el YAML que pide.
+#     Los comentarios se quedan en el fichero: explican cada parte.
+#   - Los textos entre « » son nombres exactos: se escriben tal cual, sin las
+#     comillas. GitHub los muestra en la pestaña Actions y en cada pull request.
+#   - La sintaxis está en la documentación de GitHub Actions,
+#     https://docs.github.com/actions, y en el material de la sesión DevOps
+#     «Entorno y primera CI».
+#   - En YAML la sangría forma parte de la sintaxis: dos espacios por nivel y
+#     nunca tabuladores.
+#
+# Si la pestaña Actions muestra una ejecución fallida con el nombre de este
+# fichero en lugar de «CI», el YAML todavía no es un workflow válido: al abrirla
+# se ve en qué línea está el error.
+
+
+# 1. Nombre del workflow: «CI».
+
+
+# 2. Cuándo se ejecuta: en cada push, a cualquier rama, y en cada pull request.
+#    Sin filtros de ramas ni de ficheros: todo cambio pasa por la CI.
+
+
+# 3. Un único trabajo:
+#    - Nombre visible: «Construir y probar». Es la comprobación obligatoria de
+#      la protección de main (guía de configuración, paso 4). Si se cambia,
+#      la protección deja de encontrarla y ninguna pull request se puede fusionar.
+#    - Máquina: la última versión de Ubuntu que ofrece GitHub.
+#    - Pasos: los cinco que siguen, en este orden y cada uno con su nombre.
+
+
+    # 3.1 «Descargar el código»: obtiene el commit que se va a probar, con la
+    #     acción oficial actions/checkout.
+
+
+    # 3.2 «Preparar Node.js»: instala Node.js 22, la versión que pide
+    #     package.json, con la acción oficial actions/setup-node y la caché de
+    #     npm activada.
+
+
+    # 3.3 «Instalar las dependencias»: ejecuta npm install, la misma orden que
+    #     en vuestro ordenador. Instala las versiones de package-lock.json; por
+    #     eso, si añadís un paquete, package.json y package-lock.json se suben
+    #     en el mismo commit.
+
+    # 3.4 «Ejecutar las pruebas unitarias y HTTP»: ejecuta npm test -- --ci,
+    #     la misma orden que en local. Lo que va detrás de «--» se le pasa a
+    #     Jest: --ci le indica que se está ejecutando en la integración continua.

@@ -1,0 +1,10 @@
+{
+  "rooms": [
+    { "id": 1, "capacity": 4 },
+    { "id": 3, "capacity": 6 }
+  ],
+  "bookings": [
+    { "id": 1, "room": 1, "user": "g2", "start": "2026-12-08T10:00:00", "end": "2026-12-08T11:00:00", "people": 4, "status": "PENDING_ARRIVAL" },
+    { "id": 2, "room": 3, "user": "g2", "start": "2026-12-09T10:00:00", "end": "2026-12-09T11:00:00", "people": 5, "status": "PENDING_ARRIVAL" }
+  ]
+}

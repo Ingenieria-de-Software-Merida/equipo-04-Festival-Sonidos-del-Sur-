@@ -1,0 +1,11 @@
+node_modules/
+coverage/
+
+# Editores y sistema
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Secretos: nunca al repositorio
+.env
