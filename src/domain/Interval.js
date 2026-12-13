@@ -38,7 +38,7 @@ class Interval {
    * @returns {boolean} true si los dos intervalos comparten algún instante.
    */
   overlaps(other) {
-    return this.start <= other.end && other.start <= this.end;
+    return this.start < other.end && other.start < this.end;
   }
 }
 
