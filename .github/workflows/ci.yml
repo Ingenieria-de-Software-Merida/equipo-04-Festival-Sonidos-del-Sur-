@@ -21,10 +21,14 @@
 
 
 # 1. Nombre del workflow: «CI».
+name: CI
 
 
 # 2. Cuándo se ejecuta: en cada push, a cualquier rama, y en cada pull request.
 #    Sin filtros de ramas ni de ficheros: todo cambio pasa por la CI.
+on:
+  push:
+  pull_request:
 
 
 # 3. Un único trabajo:
@@ -33,22 +37,38 @@
 #      la protección deja de encontrarla y ninguna pull request se puede fusionar.
 #    - Máquina: la última versión de Ubuntu que ofrece GitHub.
 #    - Pasos: los cinco que siguen, en este orden y cada uno con su nombre.
+jobs:
+  construir-y-probar:
+    name: Construir y probar
+    runs-on: ubuntu-latest
+    steps:
 
 
     # 3.1 «Descargar el código»: obtiene el commit que se va a probar, con la
     #     acción oficial actions/checkout.
+      - name: Descargar el código
+        uses: actions/checkout@v5
 
 
     # 3.2 «Preparar Node.js»: instala Node.js 22, la versión que pide
     #     package.json, con la acción oficial actions/setup-node y la caché de
     #     npm activada.
+      - name: Preparar Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
 
 
     # 3.3 «Instalar las dependencias»: ejecuta npm install, la misma orden que
     #     en vuestro ordenador. Instala las versiones de package-lock.json; por
     #     eso, si añadís un paquete, package.json y package-lock.json se suben
     #     en el mismo commit.
+      - name: Instalar las dependencias
+        run: npm install
 
     # 3.4 «Ejecutar las pruebas unitarias y HTTP»: ejecuta npm test -- --ci,
     #     la misma orden que en local. Lo que va detrás de «--» se le pasa a
     #     Jest: --ci le indica que se está ejecutando en la integración continua.
+      - name: Ejecutar las pruebas unitarias y HTTP
+        run: npm test -- --ci
