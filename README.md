@@ -186,3 +186,60 @@ Estructura del código:
 | Colección | Qué contiene | Historia que lo usa |
 |---|---|---|
 | `<colección>` | <por ejemplo, 3 salas y 2 reservas activas del grupo G1> | HU-xx |
+
+## HU-15 · Cobrar con la pulsera
+
+El personal de barra cobra un pedido del catálogo local. [Especificación de CU-13](docs/HU-15-especificacion.md).
+
+### Ejemplos con el servidor recién iniciado
+
+```http
+POST /barras/GENERAL/cobros
+Content-Type: application/json
+
+{"pulseraChipId":"G10","lineasPedido":[{"productoId":"MENU","unidades":1}]}
+```
+
+CA1 devuelve 201 con un identificador de ticket único. Ejemplo de respuesta
+
+```json
+{"ticketId":"0cacec22-3a15-4f3d-b8bf-203ddcd5ce13","saldoRestante":4,"stock":[{"productoId":"MENU","unidades":9}]}
+```
+
+Repetir la petición con los 4 € restantes activa CA2 y devuelve 409.
+
+```json
+{"reason":"Saldo insuficiente: 4,00 €","code":"SALDO_INSUFICIENTE"}
+```
+
+```http
+POST /barras/VIP/cobros
+Content-Type: application/json
+
+{"pulseraChipId":"G10","lineasPedido":[{"productoId":"MENU","unidades":1}]}
+```
+
+CA3 devuelve 403 incluso si además falta saldo.
+
+```json
+{"reason":"Barra exclusiva VIP","code":"VIP_REQUERIDA"}
+```
+
+### Datos y cobertura
+
+En `data/hu15.json`, G10 es general con 10 € y V4 es VIP con 4 €. GENERAL y VIP tienen cada una 10 unidades de MENU a 6 € y 10 de CERVEZA a 3 €. V4 puede comprar una CERVEZA en la barra VIP. Las pulseras usan datos locales hasta conectar la recarga de HU-14.
+
+`npm test -- --ci HU-15` ejecuta las suites [unitaria](test/unit/HU-15-cobro.test.js) y [HTTP](test/http/HU-15-cobro.test.js) con [escenarios compartidos](test/hu15.js) y fixedClock.
+
+| Criterio | Casos cubiertos | Unitarias | HTTP |
+|---|---|---:|---:|
+| CA1 | Cobro en ≤ 2 s, saldo exacto y +0,01 €, stock, entradas inválidas, edad y movimiento duplicado | 14 | 13 |
+| CA2 | Saldo de 4 €, 5,99 € y 0 € ante un pedido de 6 € | 3 | 3 |
+| CA3 | General y VIP en ambas barras, prioridad VIP y chip desconocido | 5 | 5 |
+
+### Evidencias de integración
+
+- [Pruebas en rojo, 69d7936](https://github.com/Ingenieria-de-Software-Merida/equipo-04-Festival-Sonidos-del-Sur-/actions/runs/49816606102)
+- [PR #19 con las tareas #13 a #18](https://github.com/Ingenieria-de-Software-Merida/equipo-04-Festival-Sonidos-del-Sur-/pull/19)
+- [Implementación en verde, b9bba04](https://github.com/Ingenieria-de-Software-Merida/equipo-04-Festival-Sonidos-del-Sur-/actions/runs/49816814737)
+

@@ -1,3 +1,4 @@
+const { crearBarraDeps } = require('./barraDeps');
 const data = require('../data/preloaded.json');
 const { createApp } = require('./app');
 const { systemClock } = require('./clock');
@@ -15,6 +16,7 @@ const app = createApp({
   rooms: new InMemoryRepository(data.rooms),
   bookings: new RoomBookingRepository(data.bookings),
   notices: new InMemoryNoticeService(),
+  barraDeps: crearBarraDeps(require('../data/hu15.json'), systemClock),
   clock: systemClock,
 });
 
