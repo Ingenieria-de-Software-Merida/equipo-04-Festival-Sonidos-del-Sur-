@@ -1,4 +1,6 @@
 const express = require('express');
+const { MonederoService } = require('./services/MonederoService');
+const { createCobroRoutes } = require('./http/cobroRoutes');
 const { BusinessRuleError } = require('./domain/BusinessRuleError');
 // Tutorial HU-12: estas tres líneas se borran antes de la v1.0.0.
 const { GeneralBookingPolicy } = require('./services/GeneralBookingPolicy');
@@ -17,6 +19,9 @@ const { createRoomBookingRoutes } = require('./http/roomBookingRoutes');
 function createApp(dependencies = {}) {
   const app = express();
   app.use(express.json());
+  if (dependencies.barraDeps) {
+    app.use('/barras', createCobroRoutes(new MonederoService(dependencies.barraDeps)));
+  }
 
   // Rutas de cada historia (capa http): se crea su servicio con sus dependencias y se
   // montan sus rutas.
@@ -37,7 +42,7 @@ function createApp(dependencies = {}) {
   // eslint-disable-next-line no-unused-vars
   app.use((error, req, res, next) => {
     if (error instanceof BusinessRuleError) {
-      res.status(error.status).json({ reason: error.message });
+      res.status(error.status).json({ reason: error.message, code: error.code });
     } else if (error.type === 'entity.parse.failed') {
       res.status(400).json({ reason: 'El cuerpo de la petición no es JSON válido' });
     } else {
