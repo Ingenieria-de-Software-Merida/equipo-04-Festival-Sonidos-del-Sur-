@@ -9,6 +9,8 @@ const { InMemoryNoticeService } = require('./services/InMemoryNoticeService');
 const { EntradaRepository } = require('./repositories/EntradaRepository');
 const { PasarelaPagoEnMemoria } = require('./services/PasarelaPagoEnMemoria');
 const { NotificadorEnMemoria } = require('./services/NotificadorEnMemoria');
+// HU-12 · Alerta de aforo
+const { AforoRepository } = require('./repositories/AforoRepository');
 
 const PORT = process.env.PORT || 3000;
 
@@ -25,6 +27,10 @@ const app = createApp({
   asistentes: new InMemoryRepository(data.asistentes),
   pasarelaPago: new PasarelaPagoEnMemoria(),
   notificador: new NotificadorEnMemoria(),
+  // HU-12 · Alerta de aforo
+  aforo: new AforoRepository(data.aforo),
+  pulserasAforo: new InMemoryRepository(data.pulserasAforo),
+  organizadores: new InMemoryRepository(data.organizadores),
   clock: systemClock,
 });
 

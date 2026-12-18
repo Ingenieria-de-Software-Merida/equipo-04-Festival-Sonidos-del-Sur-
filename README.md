@@ -100,49 +100,57 @@ Del tutorial se copia la forma, no el código. Cada regla va en la clase donde l
 
 ## 1. Qué hace
 
-<Una subsección por historia implementada, con su identificador, su texto y sus criterios de aceptación con los valores del SRS. La especificación completa de cada historia está en `docs/HU-xx-especificacion.md`.>
+Backend del festival (entradas, aforo y cobros en el MVP). Especificación completa de cada historia en `docs/HU-xx-especificacion.md`.
 
-### HU-xx · <título>
+### HU-03 · Comprar varias entradas en una compra
 
-Como <rol>, quiero <acción> para <beneficio>.
+Como asistente, quiero comprar varias entradas en una sola compra, para ir al festival con mi grupo. Ver `docs/HU-03-especificacion.md`.
 
-- **CA1.** <criterio con sus valores>
-- **CA2.** <criterio con sus valores>
+### HU-12 · Alerta de aforo al 90 %
+
+Como organizador, quiero recibir una alerta al 90 % del aforo, para tomar medidas antes de llenarse. Ver `docs/HU-12-especificacion.md`.
+
+- **CA1.** Con 13.499 personas dentro, al entrar una más se notifica «Aforo al 90 %: 13.500».
+- **CA2.** Con 15.000 personas dentro, la lectura en entrada responde «Aforo completo, espere» y no admite.
 
 ## 2. Endpoints
 
-<Para cada operación: una petición de éxito y otra de rechazo, con sus respuestas. Este apartado hace de manual de usuario.>
+### `POST /compras` · HU-03
 
-### `<MÉTODO> /<ruta>` · HU-xx
+Ver `docs/HU-03-especificacion.md` (compra aceptada 201 / máximo 4 → 400).
 
-Petición aceptada:
+### `POST /aforo/entradas` · HU-12
 
-```http
-<MÉTODO> /<ruta>
-Content-Type: application/json
-
-{ <cuerpo> }
-```
-
-Respuesta: `<código>`
-
-```json
-{ <respuesta> }
-```
-
-Petición rechazada (CAn):
+Petición aceptada (CA-1, llega a 13.500):
 
 ```http
-<MÉTODO> /<ruta>
+POST /aforo/entradas
 Content-Type: application/json
 
-{ <cuerpo que incumple el criterio> }
+{ "pulseraId": "P-1" }
 ```
 
-Respuesta: `<código 4xx>`
+Respuesta: `201`
 
 ```json
-{ "reason": "<texto del criterio del SRS>" }
+{ "admitido": true, "ocupacion": 13500, "alerta": "Aforo al 90 %: 13.500", "registradoEn": "2027-07-03T20:00:00.000Z" }
+```
+
+Petición rechazada (CA-2, aforo completo):
+
+```http
+POST /aforo/entradas
+Content-Type: application/json
+
+{ "pulseraId": "P-1" }
+```
+
+(con ocupación precargada o de prueba en 15.000)
+
+Respuesta: `409`
+
+```json
+{ "reason": "Aforo completo, espere" }
 ```
 
 ## 3. Construir y probar
@@ -170,19 +178,23 @@ Estructura del código:
 
 | Prueba | Tipo | Criterio que comprueba |
 |---|---|---|
-| `<nombre de la prueba>` | Unitaria | HU-xx CAn |
-| `<nombre de la prueba>` | HTTP | HU-xx CAn |
+| `HU-12 CA1 · con 13.499, la siguiente entrada alerta…` | Unitaria | HU-12 CA1 |
+| `HU-12 CA2 · con 15.000 rechaza con «Aforo completo, espere»` | Unitaria | HU-12 CA2 |
+| `HU-12 límite · de 13498/13499/13500/14999…` | Unitaria | HU-12 RN-12 / RN-13 |
+| `HU-12 CA1 · con 13.499 responde 201 y alerta al 90 %` | HTTP | HU-12 CA1 |
+| `HU-12 CA2 · con 15.000 responde 409…` | HTTP | HU-12 CA2 |
 
 ## 5. Evidencias de CI
 
-- Ejecución correcta: <enlace a la ejecución de Actions>
-- Ejecución roja que impidió fusionar: <enlace a la ejecución> · <enlace a la pull request>
-- Corrección en verde: <enlace a la ejecución>
+- Ejecución correcta: https://github.com/Ingenieria-de-Software-Merida/equipo-04-Festival-Sonidos-del-Sur-/actions/runs/50342430979
+- Ejecución roja que impidió fusionar: https://github.com/Ingenieria-de-Software-Merida/equipo-04-Festival-Sonidos-del-Sur-/actions/runs/50342404273 · https://github.com/Ingenieria-de-Software-Merida/equipo-04-Festival-Sonidos-del-Sur-/pull/47
+- Corrección en verde: https://github.com/Ingenieria-de-Software-Merida/equipo-04-Festival-Sonidos-del-Sur-/actions/runs/50342430979
 
 ## 6. Datos precargados
 
-<Qué datos trae `data/preloaded.json` y para qué sirve cada uno: con qué historia y con qué petición del apartado 2 se pueden probar.>
-
 | Colección | Qué contiene | Historia que lo usa |
 |---|---|---|
-| `<colección>` | <por ejemplo, 3 salas y 2 reservas activas del grupo G1> | HU-xx |
+| `tiposEntrada` · `fasesPrecio` · `asistentes` | Tipos de entrada, fases y un asistente | HU-03 |
+| `aforo` | Capacidad 15.000, ocupación inicial 0, umbral 13.500 | HU-12 |
+| `pulserasAforo` | Pulseras `P-1` y `P-2` para probar entradas | HU-12 |
+| `organizadores` | Correos que reciben la alerta al 90 % | HU-12 |
