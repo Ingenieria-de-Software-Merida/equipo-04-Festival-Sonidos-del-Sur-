@@ -2,7 +2,7 @@ const { BusinessRuleError } = require('../domain/BusinessRuleError');
 const { Entrada } = require('../domain/Entrada');
 const { ResultadoCupo } = require('../repositories/EntradaRepository');
 
-const MAXIMO_POR_COMPRA = 5; // RN-02
+const MAXIMO_POR_COMPRA = 4; // RN-02
 
 /**
  * Casos de uso de la venta de entradas (SDD 2.2, CompraEntradasService). En la HU-03 solo
