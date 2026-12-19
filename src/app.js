@@ -7,6 +7,9 @@ const { createRoomBookingRoutes } = require('./http/roomBookingRoutes');
 // HU-03 · Comprar entradas
 const { CompraEntradasService } = require('./services/CompraEntradasService');
 const { createCompraRoutes } = require('./http/compraRoutes');
+// HU-12 · Alerta de aforo
+const { AforoService } = require('./services/AforoService');
+const { createAforoRoutes } = require('./http/aforoRoutes');
 
 /**
  * Crea la aplicación Express sin ponerla en marcha.
@@ -42,6 +45,18 @@ function createApp(dependencies = {}) {
     clock: dependencies.clock,
   });
   app.use('/compras', createCompraRoutes(compraEntradasService));
+
+  // HU-12 · Alerta de aforo al 90 % (CU-10)
+  if (dependencies.aforo) {
+    const aforoService = new AforoService({
+      aforoRepo: dependencies.aforo,
+      pulseras: dependencies.pulserasAforo,
+      organizadores: dependencies.organizadores,
+      notificador: dependencies.notificador,
+      clock: dependencies.clock,
+    });
+    app.use('/aforo', createAforoRoutes(aforoService));
+  }
 
   app.use((req, res) => {
     res.status(404).json({ reason: `No existe ${req.method} ${req.path}` });
