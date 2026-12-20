@@ -104,7 +104,13 @@ Backend del festival (entradas, aforo y cobros en el MVP). Especificación compl
 
 ### HU-03 · Comprar varias entradas en una compra
 
-Como asistente, quiero comprar varias entradas en una sola compra, para ir al festival con mi grupo. Ver `docs/HU-03-especificacion.md`.
+Como asistente, quiero comprar varias entradas en una sola compra, para ir al festival con mi grupo. Responsable: Hugo Sastre Cuesta. Ver `docs/HU-03-especificacion.md`.
+
+- **CA1.** En mi turno de compra, elijo 4 entradas de sábado y pago con éxito: recibo 4 QR distintos por correo y el cupo baja en 4.
+- **CA2.** Con 4 entradas en el carrito, una quinta no se permite: «Máximo 4 entradas por compra».
+- **CA3.** Una entrada de menor de 12 años para el viernes se emite nominal, gratuita y con QR.
+
+Reglas: RN-02 (máximo 4 por compra), RN-03 (menores de 12 años gratis, con la edad del día de acceso), RN-05 (fase vigente y cupo, sin sobreventa), RN-06 y RN-07 (entrada nominal con un único QR). Si el pago se rechaza, se libera el cupo y no se emite nada (CU-03 7a).
 
 ### HU-12 · Alerta de aforo al 90 %
 
@@ -117,7 +123,47 @@ Como organizador, quiero recibir una alerta al 90 % del aforo, para tomar medida
 
 ### `POST /compras` · HU-03
 
-Ver `docs/HU-03-especificacion.md` (compra aceptada 201 / máximo 4 → 400).
+Petición aceptada (CA-1 y CA-3: un adulto y un menor de 12 años, viernes):
+
+```http
+POST /compras
+Content-Type: application/json
+
+{
+  "asistenteId": "A-1",
+  "lineas": [{ "tipoEntradaId": "DIA-VIE", "cantidad": 2 }],
+  "titulares": [
+    { "nombre": "Lucía", "apellidos": "Pérez", "documento": "12345678Z", "fechaNacimiento": "1999-04-12" },
+    { "nombre": "Pablo", "apellidos": "Pérez", "documento": "11111111H", "fechaNacimiento": "2018-03-05" }
+  ]
+}
+```
+
+Respuesta: `201` (el menor no paga: importe 40)
+
+```json
+{ "compraId": "C-1", "importe": 40, "entradas": [
+  { "id": 1, "tipoEntradaId": "DIA-VIE", "fasePrecioId": "F-VIE-A", "precio": 40, "gratuita": false, "qr": "QR-C-1-1", "estado": "EMITIDA", "titular": { "nombre": "Lucía", "…": "…" } },
+  { "id": 2, "tipoEntradaId": "DIA-VIE", "fasePrecioId": "F-VIE-A", "precio": 0, "gratuita": true, "qr": "QR-C-1-2", "estado": "EMITIDA", "titular": { "nombre": "Pablo", "…": "…" } }
+] }
+```
+
+Petición rechazada (CA-2: 5 entradas en una compra, con 5 titulares):
+
+```http
+POST /compras
+Content-Type: application/json
+
+{ "asistenteId": "A-1", "lineas": [{ "tipoEntradaId": "DIA-VIE", "cantidad": 5 }], "titulares": [ …5 titulares… ] }
+```
+
+Respuesta: `400`
+
+```json
+{ "reason": "Máximo 4 entradas por compra" }
+```
+
+Otros rechazos: `400` sin entradas o con datos de titular incompletos · `402` «El pago ha sido rechazado» · `404` tipo de entrada inexistente · `409` sin fase vigente o «No quedan entradas suficientes en la fase vigente: quedan N». Están todos en `docs/HU-03-especificacion.md`.
 
 ### `POST /aforo/entradas` · HU-12
 
@@ -178,6 +224,23 @@ Estructura del código:
 
 | Prueba | Tipo | Criterio que comprueba |
 |---|---|---|
+| `HU-03 CA1 · 4 entradas de sábado pagadas: 4 QR distintos y el cupo baja en 4` | Unitaria | HU-03 CA1 |
+| `HU-03 CA1 · cada entrada es nominal: lleva los datos de su titular` | Unitaria | HU-03 CA1 · RN-06 |
+| `HU-03 CA1 · envía un correo al comprador con las entradas emitidas` (mock) | Unitaria | HU-03 CA1 |
+| `HU-03 CA2 · rechaza una quinta entrada con «Máximo 4 entradas por compra»` | Unitaria | HU-03 CA2 |
+| `HU-03 CA2 · %i entradas en una compra: aceptada = %s` (4 sí, 5 no) | Unitaria | HU-03 CA2 · RN-02 (límite) |
+| `HU-03 CA2 · compra de %s entradas…` (1, 3 y 6) · `…el máximo cuenta todas las líneas de la compra (3 + 2 = 5)` | Unitaria | HU-03 CA2 (particiones) |
+| `HU-03 CA3 · menor de 12 años el viernes: entrada nominal gratuita con QR` | Unitaria | HU-03 CA3 |
+| `HU-03 CA3 · nacido el %s (%i años el viernes): gratuita = %s` (11 sí, 12 no) | Unitaria | HU-03 CA3 · RN-03 (límite) |
+| `HU-03 CA3 · en una compra con un adulto y un menor solo se cobra la del adulto` | Unitaria | HU-03 CA3 |
+| `HU-03 RN-05 · cupo restante de %i y compra de 4: aceptada = %s` (4 sí, 3 no) | Unitaria | HU-03 RN-05 (límite) |
+| `HU-03 CU-03 7a · pago rechazado: se libera el cupo y no se emite nada` (fake) | Unitaria | HU-03 CU-03 7a |
+| `HU-03 · rechaza una compra %s` (sin entradas, cantidad 0 o en texto, titulares incompletos, fecha inválida) | Unitaria | HU-03 (entradas inválidas) |
+| `HU-03 CA1 · responde 201 con 4 entradas y 4 QR distintos` | HTTP | HU-03 CA1 |
+| `HU-03 CA2 · %i entradas: responde %i` (4 → 201, 5 → 400) | HTTP | HU-03 CA2 |
+| `HU-03 CA3 · menor de 12 años el viernes: 201 con la entrada gratuita` | HTTP | HU-03 CA3 |
+| `HU-03 RN-05 · sin cupo suficiente: 409 con el motivo` · `HU-03 CU-03 7a · pago rechazado: 402 con el motivo` | HTTP | HU-03 RN-05 · CU-03 7a |
+| `HU-03 · tipo de entrada que no existe: 404` · `…faltan los datos de un titular: 400` · `…cuerpo que no es JSON: 400` | HTTP | HU-03 (entradas inválidas) |
 | `HU-12 CA1 · con 13.499, la siguiente entrada alerta…` | Unitaria | HU-12 CA1 |
 | `HU-12 CA2 · con 15.000 rechaza con «Aforo completo, espere»` | Unitaria | HU-12 CA2 |
 | `HU-12 límite · de 13498/13499/13500/14999…` | Unitaria | HU-12 RN-12 / RN-13 |
@@ -185,6 +248,14 @@ Estructura del código:
 | `HU-12 CA2 · con 15.000 responde 409…` | HTTP | HU-12 CA2 |
 
 ## 5. Evidencias de CI
+
+### HU-03 · Hugo
+
+- Ejecución roja que impidió fusionar (máximo subido a 5: fallan 6 pruebas de la HU-03): https://github.com/Ingenieria-de-Software-Merida/equipo-04-Festival-Sonidos-del-Sur-/actions/runs/50475325957 · pull request https://github.com/Ingenieria-de-Software-Merida/equipo-04-Festival-Sonidos-del-Sur-/pull/49
+- Corrección en verde (máximo restaurado a 4): https://github.com/Ingenieria-de-Software-Merida/equipo-04-Festival-Sonidos-del-Sur-/actions/runs/50475741207 · https://github.com/Ingenieria-de-Software-Merida/equipo-04-Festival-Sonidos-del-Sur-/actions/runs/50475735235
+- Historia completa, fusionada con la CI en verde: https://github.com/Ingenieria-de-Software-Merida/equipo-04-Festival-Sonidos-del-Sur-/pull/12
+
+### HU-12 · Illia
 
 - Ejecución correcta: https://github.com/Ingenieria-de-Software-Merida/equipo-04-Festival-Sonidos-del-Sur-/actions/runs/50342430979
 - Ejecución roja que impidió fusionar: https://github.com/Ingenieria-de-Software-Merida/equipo-04-Festival-Sonidos-del-Sur-/actions/runs/50342404273 · https://github.com/Ingenieria-de-Software-Merida/equipo-04-Festival-Sonidos-del-Sur-/pull/47
@@ -194,7 +265,7 @@ Estructura del código:
 
 | Colección | Qué contiene | Historia que lo usa |
 |---|---|---|
-| `tiposEntrada` · `fasesPrecio` · `asistentes` | Tipos de entrada, fases y un asistente | HU-03 |
+| `tiposEntrada` · `fasesPrecio` · `asistentes` | Entradas de día del viernes y del sábado y abono; fases anticipadas vigentes del 1/12/2026 al 28/2/2027 (viernes 40 €, sábado 45 €, abono 95 €); el asistente `A-1` (Lucía). La fase del sábado (`F-SAB-A`) tiene **cupo 3** a propósito: pedir 4 entradas de sábado da el `409` de cupo | HU-03 |
 | `aforo` | Capacidad 15.000, ocupación inicial 0, umbral 13.500 | HU-12 |
 | `pulserasAforo` | Pulseras `P-1` y `P-2` para probar entradas | HU-12 |
 | `organizadores` | Correos que reciben la alerta al 90 % | HU-12 |
