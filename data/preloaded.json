@@ -32,5 +32,14 @@
   "organizadores": [
     { "id": "ORG-1", "nombre": "Ana Organización", "correo": "ana.org@festival.example" },
     { "id": "ORG-2", "nombre": "Luis Organización", "correo": "luis.org@festival.example" }
+  ],
+  "entradas": [
+    { "id": "E-1", "compraId": "C-PRE-1", "tipoEntradaId": "DIA-SAB", "fasePrecioId": "F-SAB-A", "precio": 45, "qr": "QR-E-1", "titular": { "nombre": "Lucía", "apellidos": "Pérez", "documento": "12345678Z", "fechaNacimiento": "1999-04-12" } },
+    { "id": "E-2", "compraId": "C-PRE-1", "tipoEntradaId": "DIA-SAB", "fasePrecioId": "F-SAB-A", "precio": 45, "qr": "QR-E-2", "titular": { "nombre": "Mario", "apellidos": "Gil", "documento": "87654321X", "fechaNacimiento": "2000-11-02" } },
+    { "id": "E-3", "compraId": "C-PRE-2", "tipoEntradaId": "ABONO", "fasePrecioId": "F-ABO-A", "precio": 95, "qr": "QR-E-3", "titular": { "nombre": "Ana", "apellidos": "Ruiz", "documento": "11223344B", "fechaNacimiento": "1998-02-20" } }
+  ],
+  "pulseras": [
+    { "id": "P-1", "entradaId": "E-2", "chipId": "CHIP-0001", "saldo": 290, "estado": "ACTIVA", "esVip": false },
+    { "id": "P-2", "entradaId": "E-3", "chipId": "CHIP-0002", "saldo": 25, "estado": "BLOQUEADA", "esVip": false }
   ]
 }
