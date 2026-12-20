@@ -6,5 +6,31 @@
   "bookings": [
     { "id": 1, "room": 1, "user": "g2", "start": "2026-12-08T10:00:00", "end": "2026-12-08T11:00:00", "people": 4, "status": "PENDING_ARRIVAL" },
     { "id": 2, "room": 3, "user": "g2", "start": "2026-12-09T10:00:00", "end": "2026-12-09T11:00:00", "people": 5, "status": "PENDING_ARRIVAL" }
+  ],
+  "asistentes": [
+    { "id": "A-1", "nombre": "Lucía Pérez", "correo": "lucia@example.com" }
+  ],
+  "tiposEntrada": [
+    { "id": "DIA-VIE", "nombre": "Entrada de día · viernes", "modalidad": "DIA", "fecha": "2027-07-02" },
+    { "id": "DIA-SAB", "nombre": "Entrada de día · sábado", "modalidad": "DIA", "fecha": "2027-07-03" },
+    { "id": "ABONO", "nombre": "Abono de tres días", "modalidad": "ABONO", "fecha": "2027-07-02" }
+  ],
+  "fasesPrecio": [
+    { "id": "F-VIE-A", "tipoEntradaId": "DIA-VIE", "nombre": "Anticipada", "precio": 40, "inicio": "2026-12-01T00:00:00", "fin": "2027-02-28T23:59:59", "cupoRestante": 5000 },
+    { "id": "F-SAB-A", "tipoEntradaId": "DIA-SAB", "nombre": "Anticipada", "precio": 45, "inicio": "2026-12-01T00:00:00", "fin": "2027-02-28T23:59:59", "cupoRestante": 3 },
+    { "id": "F-ABO-A", "tipoEntradaId": "ABONO", "nombre": "Anticipada", "precio": 95, "inicio": "2026-12-01T00:00:00", "fin": "2027-02-28T23:59:59", "cupoRestante": 5000 }
+  ],
+  "aforo": {
+    "capacidad": 15000,
+    "ocupacion": 0,
+    "umbralAlerta": 13500
+  },
+  "pulserasAforo": [
+    { "id": "P-1", "titular": "Lucía Pérez", "tipo": "GENERAL" },
+    { "id": "P-2", "titular": "Mario Gil", "tipo": "GENERAL" }
+  ],
+  "organizadores": [
+    { "id": "ORG-1", "nombre": "Ana Organización", "correo": "ana.org@festival.example" },
+    { "id": "ORG-2", "nombre": "Luis Organización", "correo": "luis.org@festival.example" }
   ]
 }
