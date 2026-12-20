@@ -8,7 +8,7 @@ const EstadoPulsera = Object.freeze({
 });
 
 const RECARGA_MINIMA = 10; // RN-14: la recarga mínima es de 10 €
-const SALDO_MAXIMO = 300; // RN-14: el saldo máximo por pulsera es de 300 €
+const SALDO_MAXIMO = 400; // RN-14: el saldo máximo por pulsera es de 400 €
 
 /**
  * Pasa euros a céntimos enteros, para sumar y restar sin errores de coma flotante.
