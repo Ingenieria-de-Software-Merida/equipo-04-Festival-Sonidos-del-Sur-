@@ -12,6 +12,9 @@ const { NotificadorEnMemoria } = require('./services/NotificadorEnMemoria');
 // HU-12 · Alerta de aforo
 const { AforoRepository } = require('./repositories/AforoRepository');
 
+// HU-15 · Cobrar con la pulsera
+const { crearBarraDeps } = require('./barraDeps');
+
 const PORT = process.env.PORT || 3000;
 
 // Aquí se crean los repositorios en memoria con los datos precargados, el reloj real
@@ -31,6 +34,8 @@ const app = createApp({
   aforo: new AforoRepository(data.aforo),
   pulserasAforo: new InMemoryRepository(data.pulserasAforo),
   organizadores: new InMemoryRepository(data.organizadores),
+  // HU-15 · Cobrar con la pulsera
+  barraDeps: crearBarraDeps(require('../data/hu15.json'), systemClock),
   clock: systemClock,
 });
 

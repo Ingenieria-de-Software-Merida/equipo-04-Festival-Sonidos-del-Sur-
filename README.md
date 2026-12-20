@@ -119,6 +119,14 @@ Como organizador, quiero recibir una alerta al 90 % del aforo, para tomar medida
 - **CA1.** Con 13.499 personas dentro, al entrar una más se notifica «Aforo al 90 %: 13.500».
 - **CA2.** Con 15.000 personas dentro, la lectura en entrada responde «Aforo completo, espere» y no admite.
 
+### HU-15 · Cobrar con la pulsera
+
+Como personal de barra, quiero cobrar con la pulsera para atender rápido sin manejar efectivo. Responsable de la historia: Isaac Moreno Duaso. [Especificación de CU-13](docs/HU-15-especificacion.md).
+
+- **CA1.** Al cobrar 6 € de un saldo de 10 €, se emite un ticket, quedan 4 € y se actualiza el stock en un máximo de 2 segundos.
+- **CA2.** Si solo quedan 4 €, el pedido de 6 € se rechaza sin modificar el saldo ni el stock.
+- **CA3.** Una pulsera general se rechaza en una barra VIP aunque tenga saldo suficiente.
+
 ## 2. Endpoints
 
 ### `POST /compras` · HU-03
@@ -199,6 +207,42 @@ Respuesta: `409`
 { "reason": "Aforo completo, espere" }
 ```
 
+### `POST /barras/:barraId/cobros` · HU-15
+
+Con el servidor recién iniciado, la pulsera `G10` tiene 10 € y el menú cuesta 6 €.
+
+```http
+POST /barras/GENERAL/cobros
+Content-Type: application/json
+
+{"pulseraChipId":"G10","lineasPedido":[{"productoId":"MENU","unidades":1}]}
+```
+
+CA1 devuelve 201 con un identificador de ticket único. Ejemplo de respuesta
+
+```json
+{"ticketId":"0cacec22-3a15-4f3d-b8bf-203ddcd5ce13","saldoRestante":4,"stock":[{"productoId":"MENU","unidades":9}]}
+```
+
+Repetir la petición con los 4 € restantes activa CA2 y devuelve 409.
+
+```json
+{"reason":"Saldo insuficiente: 4,00 €","code":"SALDO_INSUFICIENTE"}
+```
+
+```http
+POST /barras/VIP/cobros
+Content-Type: application/json
+
+{"pulseraChipId":"G10","lineasPedido":[{"productoId":"MENU","unidades":1}]}
+```
+
+CA3 devuelve 403 incluso si además falta saldo.
+
+```json
+{"reason":"Barra exclusiva VIP","code":"VIP_REQUERIDA"}
+```
+
 ## 3. Construir y probar
 
 Requisitos: Node.js 22, que trae npm (<https://nodejs.org/en/download>), y Git.
@@ -246,6 +290,20 @@ Estructura del código:
 | `HU-12 límite · de 13498/13499/13500/14999…` | Unitaria | HU-12 RN-12 / RN-13 |
 | `HU-12 CA1 · con 13.499 responde 201 y alerta al 90 %` | HTTP | HU-12 CA1 |
 | `HU-12 CA2 · con 15.000 responde 409…` | HTTP | HU-12 CA2 |
+| `HU-15 CA1 · 10 € menos 6 €`, saldo exacto, céntimo sobrante, stock, líneas repetidas, entradas inválidas y edad | Unitaria y HTTP | HU-15 CA1 · cobro en ≤ 2 s |
+| `HU-15 CA1 · un movimiento repetido no descuenta dos veces` | Unitaria | HU-15 CA1 · movimiento duplicado |
+| `HU-15 CA2 · faltan dos euros`, falta un céntimo y saldo cero | Unitaria y HTTP | HU-15 CA2 · saldo insuficiente |
+| `HU-15 CA3 · general en VIP`, VIP en ambas barras, prioridad de acceso y chip desconocido | Unitaria y HTTP | HU-15 CA3 · barra VIP |
+
+### Cobertura de HU-15
+
+`npm test -- --ci HU-15` ejecuta las suites [unitaria](test/unit/HU-15-cobro.test.js) y [HTTP](test/http/HU-15-cobro.test.js) con [escenarios compartidos](test/hu15.js) y fixedClock.
+
+| Criterio | Casos cubiertos | Unitarias | HTTP |
+|---|---|---:|---:|
+| CA1 | Cobro en ≤ 2 s, saldo exacto y +0,01 €, stock, entradas inválidas, edad y movimiento duplicado | 14 | 13 |
+| CA2 | Saldo de 4 €, 5,99 € y 0 € ante un pedido de 6 € | 3 | 3 |
+| CA3 | General y VIP en ambas barras, prioridad VIP y chip desconocido | 5 | 5 |
 
 ## 5. Evidencias de CI
 
@@ -261,6 +319,12 @@ Estructura del código:
 - Ejecución roja que impidió fusionar: https://github.com/Ingenieria-de-Software-Merida/equipo-04-Festival-Sonidos-del-Sur-/actions/runs/50342404273 · https://github.com/Ingenieria-de-Software-Merida/equipo-04-Festival-Sonidos-del-Sur-/pull/47
 - Corrección en verde: https://github.com/Ingenieria-de-Software-Merida/equipo-04-Festival-Sonidos-del-Sur-/actions/runs/50342430979
 
+### HU-15 · Isaac
+
+- [Pruebas en rojo, 69d7936](https://github.com/Ingenieria-de-Software-Merida/equipo-04-Festival-Sonidos-del-Sur-/actions/runs/49816606102)
+- [PR #19 con las tareas #13 a #18](https://github.com/Ingenieria-de-Software-Merida/equipo-04-Festival-Sonidos-del-Sur-/pull/19)
+- [Implementación en verde, b9bba04](https://github.com/Ingenieria-de-Software-Merida/equipo-04-Festival-Sonidos-del-Sur-/actions/runs/49816814737)
+
 ## 6. Datos precargados
 
 | Colección | Qué contiene | Historia que lo usa |
@@ -269,3 +333,7 @@ Estructura del código:
 | `aforo` | Capacidad 15.000, ocupación inicial 0, umbral 13.500 | HU-12 |
 | `pulserasAforo` | Pulseras `P-1` y `P-2` para probar entradas | HU-12 |
 | `organizadores` | Correos que reciben la alerta al 90 % | HU-12 |
+| `data/hu15.json` · `pulseras` y `entradas` | `G10` es general con 10 € y `V4` es VIP con 4 €. Las entradas enlazadas permiten comprobar la edad. | HU-15 |
+| `data/hu15.json` · `barras` | GENERAL y VIP tienen cada una 10 unidades de MENU a 6 € y 10 de CERVEZA a 3 €. V4 puede comprar una CERVEZA en la barra VIP. | HU-15 |
+
+Los cobros de HU-15 usan datos locales en memoria que se reinician al arrancar el servidor. Son independientes de las recargas de HU-14.

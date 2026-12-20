@@ -1,0 +1,68 @@
+{
+  "entradas": [
+    {
+      "id": "E1",
+      "fechaNacimiento": "2000-01-01"
+    },
+    {
+      "id": "E2",
+      "fechaNacimiento": "2001-02-02"
+    }
+  ],
+  "pulseras": [
+    {
+      "id": "P1",
+      "chipId": "G10",
+      "entradaId": "E1",
+      "saldo": 10,
+      "estado": "ACTIVA",
+      "esVip": false
+    },
+    {
+      "id": "P2",
+      "chipId": "V4",
+      "entradaId": "E2",
+      "saldo": 4,
+      "estado": "ACTIVA",
+      "esVip": true
+    }
+  ],
+  "barras": [
+    {
+      "id": "GENERAL",
+      "esVip": false,
+      "productos": [
+        {
+          "id": "MENU",
+          "precio": 6,
+          "stock": 10,
+          "alcohol": false
+        },
+        {
+          "id": "CERVEZA",
+          "precio": 3,
+          "stock": 10,
+          "alcohol": true
+        }
+      ]
+    },
+    {
+      "id": "VIP",
+      "esVip": true,
+      "productos": [
+        {
+          "id": "MENU",
+          "precio": 6,
+          "stock": 10,
+          "alcohol": false
+        },
+        {
+          "id": "CERVEZA",
+          "precio": 3,
+          "stock": 10,
+          "alcohol": true
+        }
+      ]
+    }
+  ]
+}
