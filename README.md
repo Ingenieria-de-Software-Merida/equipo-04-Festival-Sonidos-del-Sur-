@@ -325,6 +325,24 @@ Estructura del código:
 - [PR #19 con las tareas #13 a #18](https://github.com/Ingenieria-de-Software-Merida/equipo-04-Festival-Sonidos-del-Sur-/pull/19)
 - [Implementación en verde, b9bba04](https://github.com/Ingenieria-de-Software-Merida/equipo-04-Festival-Sonidos-del-Sur-/actions/runs/49816814737)
 
+### HU-14 · Javier
+
+| Evidencia | URL |
+|---|---|
+| Ejecución en rojo (saldo máximo cambiado a 400 €) | https://github.com/Ingenieria-de-Software-Merida/equipo-04-Festival-Sonidos-del-Sur-/actions/runs/50689717006 |
+| Pull request | https://github.com/Ingenieria-de-Software-Merida/equipo-04-Festival-Sonidos-del-Sur-/pull/51 |
+| Ejecución en verde (restaurado a 300 €, RN-14) | https://github.com/Ingenieria-de-Software-Merida/equipo-04-Festival-Sonidos-del-Sur-/actions/runs/50690102061 |
+
+**Qué hace:** `POST /recargas` recarga saldo en la pulsera de una entrada (CU-12). Si la entrada aún no tiene pulsera, el saldo aparece al vincularla en la puerta.
+
+- Aceptada: `{ "entradaId": "E-1", "importe": 20 }` → `201` con `"saldo": 20`.
+- Rechazada: `{ "entradaId": "E-2", "importe": 20 }` (E-2 tiene 290 €) → `409` «El saldo máximo de la pulsera es de 300 €: puedes recargar como máximo 10,00 €».
+- Rechazada: `{ "entradaId": "E-1", "importe": 3 }` → `400` «La recarga mínima es de 10 €».
+
+**Pruebas:** `test/unit/HU-14-recargar-saldo.test.js` y `test/http/HU-14-recargar-saldo.test.js`. CA1: recarga sin pulsera y vinculación. CA2: con 290 €, 10 € sí y 10,01 € / 20 € no. CA3: 9,99 € no, 10 € sí y 3 € no. También prueban las entradas inválidas.
+
+**Datos precargados:** entradas E-1 (sin pulsera), E-2 y E-3; pulseras P-1 (290 €, activa) y P-2 (25 €, bloqueada). Detalle completo en [docs/HU-14-especificacion.md](docs/HU-14-especificacion.md).
+
 ## 6. Datos precargados
 
 | Colección | Qué contiene | Historia que lo usa |

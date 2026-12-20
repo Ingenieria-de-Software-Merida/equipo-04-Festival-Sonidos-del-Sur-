@@ -12,6 +12,9 @@ const { createCompraRoutes } = require('./http/compraRoutes');
 // HU-12 · Alerta de aforo
 const { AforoService } = require('./services/AforoService');
 const { createAforoRoutes } = require('./http/aforoRoutes');
+// HU-14 · Recargar saldo
+const { RecargaService } = require('./services/RecargaService');
+const { createRecargaRoutes } = require('./http/recargaRoutes');
 
 /**
  * Crea la aplicación Express sin ponerla en marcha.
@@ -61,6 +64,17 @@ function createApp(dependencies = {}) {
       clock: dependencies.clock,
     });
     app.use('/aforo', createAforoRoutes(aforoService));
+  }
+
+  // HU-14 · Recargar saldo (CU-12)
+  if (dependencies.pulseras) {
+    const recargaService = new RecargaService({
+      entradas: dependencies.entradas,
+      pulseras: dependencies.pulseras,
+      pasarelaPago: dependencies.pasarelaPago,
+      clock: dependencies.clock,
+    });
+    app.use('/recargas', createRecargaRoutes(recargaService));
   }
 
   app.use((req, res) => {

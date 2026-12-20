@@ -14,6 +14,8 @@ const { AforoRepository } = require('./repositories/AforoRepository');
 
 // HU-15 · Cobrar con la pulsera
 const { crearBarraDeps } = require('./barraDeps');
+// HU-14 · Recargar saldo
+const { PulseraRepository } = require('./repositories/PulseraRepository');
 
 const PORT = process.env.PORT || 3000;
 
@@ -26,7 +28,7 @@ const app = createApp({
   notices: new InMemoryNoticeService(),
   // HU-03 · Comprar entradas
   tiposEntrada: new InMemoryRepository(data.tiposEntrada),
-  entradas: new EntradaRepository({ fases: data.fasesPrecio }),
+  entradas: new EntradaRepository({ fases: data.fasesPrecio, entradas: data.entradas }),
   asistentes: new InMemoryRepository(data.asistentes),
   pasarelaPago: new PasarelaPagoEnMemoria(),
   notificador: new NotificadorEnMemoria(),
@@ -36,6 +38,8 @@ const app = createApp({
   organizadores: new InMemoryRepository(data.organizadores),
   // HU-15 · Cobrar con la pulsera
   barraDeps: crearBarraDeps(require('../data/hu15.json'), systemClock),
+  // HU-14 · Recargar saldo
+  pulseras: new PulseraRepository({ pulseras: data.pulseras }),
   clock: systemClock,
 });
 
