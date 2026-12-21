@@ -3,7 +3,7 @@
  * Los datos duran mientras el backend está en marcha; no hay base de datos.
  *
  * Cada historia crea el suyo con los datos que necesita, por ejemplo:
- *   const bookings = new InMemoryRepository(data.bookings);
+ *   const asistentes = new InMemoryRepository(data.asistentes);
  * y el servicio lo recibe en su constructor, sin saber cómo se guardan los datos.
  */
 class InMemoryRepository {
