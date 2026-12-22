@@ -2,10 +2,6 @@ const express = require('express');
 const { MonederoService } = require('./services/MonederoService');
 const { createCobroRoutes } = require('./http/cobroRoutes');
 const { BusinessRuleError } = require('./domain/BusinessRuleError');
-// Tutorial HU-12: estas tres líneas se borran antes de la v1.0.0.
-const { GeneralBookingPolicy } = require('./services/GeneralBookingPolicy');
-const { RoomBookingService } = require('./services/RoomBookingService');
-const { createRoomBookingRoutes } = require('./http/roomBookingRoutes');
 // HU-03 · Comprar entradas
 const { CompraEntradasService } = require('./services/CompraEntradasService');
 const { createCompraRoutes } = require('./http/compraRoutes');
@@ -34,15 +30,6 @@ function createApp(dependencies = {}) {
 
   // Rutas de cada historia (capa http): se crea su servicio con sus dependencias y se
   // montan sus rutas.
-  // Tutorial HU-12 · Reservar sala: este bloque se borra antes de la v1.0.0.
-  const roomBookingService = new RoomBookingService({
-    rooms: dependencies.rooms,
-    bookings: dependencies.bookings,
-    notices: dependencies.notices,
-    policy: new GeneralBookingPolicy({ clock: dependencies.clock }),
-  });
-  app.use('/room-bookings', createRoomBookingRoutes(roomBookingService));
-
   // HU-03 · Comprar entradas (CU-03)
   const compraEntradasService = new CompraEntradasService({
     tiposEntrada: dependencies.tiposEntrada,

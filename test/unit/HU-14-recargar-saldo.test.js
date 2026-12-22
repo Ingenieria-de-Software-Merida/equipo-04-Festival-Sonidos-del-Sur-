@@ -7,7 +7,7 @@ const { BusinessRuleError } = require('../../src/domain/BusinessRuleError');
 const { fixedClock } = require('../../src/clock');
 
 // Pruebas unitarias de la HU-14 · Recargar saldo por internet (CU-12).
-// Mismos seis bloques que el tutorial:
+// Seis bloques:
 //   1. Clases del dominio.  2. Un criterio, una prueba.  3. Particiones de equivalencia.
 //   4. Valores límite.  5. Entradas inválidas.  6. Dobles de prueba para los servicios externos.
 // Todas preparan sus propios datos y fijan «hoy» con fixedClock.

@@ -8,7 +8,7 @@ const { NotificadorEnMemoria } = require('../../src/services/NotificadorEnMemori
 const { fixedClock } = require('../../src/clock');
 
 // Pruebas unitarias de la HU-03 · Comprar varias entradas en una sola compra (CU-03).
-// Mismos seis bloques que el tutorial:
+// Seis bloques:
 //   1. Clases del dominio.  2. Un criterio, una prueba.  3. Particiones de equivalencia.
 //   4. Valores límite.  5. Entradas inválidas.  6. Dobles de prueba para los servicios externos.
 // Todas preparan sus propios datos y fijan «hoy» con fixedClock.

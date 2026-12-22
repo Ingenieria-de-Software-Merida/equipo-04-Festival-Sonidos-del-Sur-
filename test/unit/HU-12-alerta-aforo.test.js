@@ -8,7 +8,7 @@ const { NotificadorEnMemoria } = require('../../src/services/NotificadorEnMemori
 const { fixedClock } = require('../../src/clock');
 
 // Pruebas unitarias de la HU-12 · Alerta de aforo al 90 % (CU-10).
-// Mismos seis bloques que el tutorial / HU-03.
+// Mismos seis bloques que la HU-03.
 
 const AHORA = '2027-07-03T20:00:00';
 
